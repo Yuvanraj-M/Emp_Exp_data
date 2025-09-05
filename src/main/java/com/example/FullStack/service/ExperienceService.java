@@ -40,14 +40,22 @@ public class ExperienceService {
 
 
     public Experience updateExperience(Long expId, Experience updatedExperience) {
-        return experienceRepository.findById(expId)
-                .map(experience -> {
-                    experience.setCompanyName(updatedExperience.getCompanyName());
-                    experience.setYearsOfExperience(updatedExperience.getYearsOfExperience());
-                    experience.setAddress(updatedExperience.getAddress());
-                    return experienceRepository.save(experience);
-                })
+        Experience existingExperience = experienceRepository.findById(expId)
                 .orElseThrow(() -> new RuntimeException("Experience not found with id: " + expId));
+
+        if (updatedExperience.getCompanyName() != null && !updatedExperience.getCompanyName().isEmpty()) {
+            existingExperience.setCompanyName(updatedExperience.getCompanyName());
+        }
+
+        if (updatedExperience.getYearsOfExperience() != 0) { // assuming 0 means "not set"
+            existingExperience.setYearsOfExperience(updatedExperience.getYearsOfExperience());
+        }
+
+        if (updatedExperience.getAddress() != null && !updatedExperience.getAddress().isEmpty()) {
+            existingExperience.setAddress(updatedExperience.getAddress());
+        }
+
+        return experienceRepository.save(existingExperience);
     }
 
 
